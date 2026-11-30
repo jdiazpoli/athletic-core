@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b1a12"/><stop offset="0.35" stop-color="#7a4a33"/><stop offset="0.6" stop-color="#4a2c1d"/><stop offset="1" stop-color="#2b1a12"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111"/><stop offset="0.35" stop-color="#3a3a3a"/><stop offset="0.6" stop-color="#222"/><stop offset="1" stop-color="#111"/></linearGradient><linearGradient id="lab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111"/><stop offset="0.35" stop-color="#2c2c2c"/><stop offset="0.6" stop-color="#1a1a1a"/><stop offset="1" stop-color="#111"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><ellipse cx="300" cy="545" rx="190" ry="22" fill="#000" opacity=".45"/><rect x="175.0" y="248.8" width="250" height="281.2" rx="20.0" fill="url(#b)"/>
+<ellipse cx="300" cy="528" rx="125.0" ry="17.5" fill="url(#b)"/>
+<rect x="180.0" y="299.0" width="240.0" height="158.4" fill="url(#lab)"/>
+<rect x="180.0" y="299.0" width="240.0" height="19.8" fill="#c98a5a"/>
+<text x="300" y="355.1" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="37.5" fill="#fff" text-anchor="middle" letter-spacing="1">WHEY</text>
+<text x="300" y="391.4" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21.25" fill="#fff" text-anchor="middle" opacity=".9">CORE NUTRITION</text>
+<text x="300" y="431.0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17.5" fill="#c98a5a" text-anchor="middle">CHOCOLATE 2 LB</text>
+<rect x="169.0" y="200" width="262" height="52.800000000000004" rx="12.5" fill="url(#l)"/>
+<ellipse cx="300" cy="200" rx="131.0" ry="17.5" fill="#3a3a3a"/>
+<rect x="205.0" y="260.8" width="17.5" height="253.2" rx="6" fill="#fff" opacity=".12"/></svg>

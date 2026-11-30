@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9c9c9"/><stop offset="0.35" stop-color="#ffffff"/><stop offset="0.6" stop-color="#e9e9e9"/><stop offset="1" stop-color="#c9c9c9"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f26b1d"/><stop offset="0.35" stop-color="#ffb184"/><stop offset="0.6" stop-color="#ff8a45"/><stop offset="1" stop-color="#f26b1d"/></linearGradient><linearGradient id="lab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#111"/><stop offset="0.35" stop-color="#2c2c2c"/><stop offset="0.6" stop-color="#1a1a1a"/><stop offset="1" stop-color="#111"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><ellipse cx="300" cy="545" rx="190" ry="22" fill="#000" opacity=".45"/><rect x="200.0" y="307.6" width="200" height="222.4" rx="16.0" fill="url(#b)"/>
+<ellipse cx="300" cy="528" rx="100.0" ry="14.000000000000002" fill="url(#b)"/>
+<rect x="204.0" y="348.0" width="192.0" height="124.8" fill="url(#lab)"/>
+<rect x="204.0" y="348.0" width="192.0" height="15.6" fill="#f26b1d"/>
+<text x="300" y="392.2" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="30.0" fill="#fff" text-anchor="middle" letter-spacing="1">CREA</text>
+<text x="300" y="420.79999999999995" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17.0" fill="#fff" text-anchor="middle" opacity=".9">MONOHIDRATADA</text>
+<text x="300" y="452.0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.000000000000002" fill="#f26b1d" text-anchor="middle">300 G</text>
+<rect x="194.0" y="270" width="212" height="41.6" rx="10.0" fill="url(#l)"/>
+<ellipse cx="300" cy="270" rx="106.0" ry="14.000000000000002" fill="#ffb184"/>
+<rect x="224.0" y="319.6" width="14.000000000000002" height="194.4" rx="6" fill="#fff" opacity=".12"/></svg>

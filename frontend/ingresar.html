@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#000">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar · ATHLETIC CORE</title>
+  <meta name="description" content="Ingresa o crea tu cuenta para comprar en ATHLETIC CORE.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body style="background:#000;color:#fff">
+  <main class="pantalla">
+    <div class="container">
+      <div class="acceso">
+        <h1>Tu cuenta</h1>
+        <div class="pestanas" role="tablist" aria-label="Ingresar o crear cuenta">
+          <button type="button" role="tab" aria-selected="true" aria-controls="login" data-pestana="login">Ingresar</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="registro" data-pestana="registro">Crear cuenta</button>
+        </div>
+        <form id="login" class="formulario" role="tabpanel">
+          <div><label for="l-correo">Correo</label><input id="l-correo" name="correo" type="email" required autocomplete="email"></div>
+          <div><label for="l-clave">Contraseña</label><input id="l-clave" name="password" type="password" required autocomplete="current-password"></div>
+          <button class="btn btn--solido" type="submit">Ingresar</button>
+        </form>
+        <form id="registro" class="formulario" role="tabpanel" hidden>
+          <div><label for="r-nombre">Nombre</label><input id="r-nombre" name="nombre" required autocomplete="name"></div>
+          <div><label for="r-correo">Correo</label><input id="r-correo" name="correo" type="email" required autocomplete="email"></div>
+          <div><label for="r-clave">Contraseña</label><input id="r-clave" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="r-ayuda"><p class="ayuda" id="r-ayuda">Mínimo 8 caracteres.</p></div>
+          <button class="btn btn--solido" type="submit">Crear cuenta</button>
+        </form>
+        <div id="mensaje" role="status"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script>
+    pintarEncabezado('ingresar.html');
+    const volver = new URLSearchParams(location.search).get('volver') || 'index.html';
+    const destino = /^[a-z]+\.html$/.test(volver) ? volver : 'index.html';
+
+    document.querySelectorAll('[data-pestana]').forEach((boton) => boton.addEventListener('click', () => {
+      document.querySelectorAll('[data-pestana]').forEach((b) => b.setAttribute('aria-selected', String(b === boton)));
+      document.getElementById('login').hidden = boton.dataset.pestana !== 'login';
+      document.getElementById('registro').hidden = boton.dataset.pestana !== 'registro';
+      document.getElementById('mensaje').innerHTML = '';
+    }));
+
+    for (const [id, ruta] of [['login', '/usuarios/login'], ['registro', '/usuarios/registro']]) {
+      document.getElementById(id).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const boton = e.target.querySelector('button[type="submit"]');
+        boton.setAttribute('aria-busy', 'true');
+        try {
+          await API.post(ruta, Object.fromEntries(new FormData(e.target)));
+          location.href = destino;
+        } catch (error) {
+          document.getElementById('mensaje').innerHTML = `<p class="mensaje mensaje--error">${escapar(error.message)}</p>`;
+          e.target.querySelector('input')?.focus();
+        } finally {
+          boton.removeAttribute('aria-busy');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

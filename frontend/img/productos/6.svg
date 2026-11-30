@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0b0b"/><stop offset="0.45" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient></defs><ellipse cx="300" cy="545" rx="190" ry="22" fill="#000" opacity=".45"/><path d="M220 110 Q300 150 380 110 L500 170 L460 270 L415 250 L415 520 L185 520 L185 250 L140 270 L100 170 Z" fill="url(#t)"/>
+<path d="M245 112 Q300 160 355 112" stroke="#0b0b0b" stroke-width="10" fill="none"/>
+<path d="M185 250 L185 520 M415 250 L415 520" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+<path d="M255 230 L345 230 L320 262 L280 262Z" fill="#f26b1d"/>
+<text x="300" y="320" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="30" fill="#fff" text-anchor="middle" opacity=".85">ATHLETIC CORE</text></svg>
