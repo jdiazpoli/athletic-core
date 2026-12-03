@@ -13,3 +13,7 @@ backend/.phpunit.cache/
 Thumbs.db
 .env
 *.log
+
+# Herramientas de diseño locales
+.hallmark/
+shots/

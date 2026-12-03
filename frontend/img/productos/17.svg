@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><radialGradient id="gv" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#050505"/></radialGradient></defs><ellipse cx="300" cy="545" rx="190" ry="22" fill="#000" opacity=".45"/><path d="M190 210 Q190 100 300 95 L340 95 Q430 100 430 210 L430 330 Q430 380 390 395 L390 455 L215 455 L215 400 Q175 380 175 320 Z" fill="url(#gv)"/>
+<path d="M175 300 Q150 240 205 220 Q250 210 255 260 Q250 300 210 320Z" fill="url(#gv)" stroke="#050505" stroke-width="3"/>
+<rect x="208" y="440" width="190" height="80" rx="16" fill="#f4f4f4"/><rect x="208" y="465" width="190" height="16" fill="#2a2a2a"/>
+<path d="M260 140 Q320 120 380 150" stroke="#fff" stroke-opacity=".3" stroke-width="12" fill="none" stroke-linecap="round"/>
+<text x="318" y="300" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="40" fill="#fff" text-anchor="middle" opacity=".9">16 OZ</text></svg>

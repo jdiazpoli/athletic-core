@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#000">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producto · ATHLETIC CORE</title>
+  <meta name="description" content="Precio, stock y ficha técnica completa del producto.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body style="background:#000;color:#fff">
+  <main class="pantalla">
+    <div class="container">
+      <a class="enlace volver" href="catalogo.html">Volver al catálogo</a>
+      <div id="contenido"><div class="ficha"><div class="esqueleto"></div><div class="esqueleto" style="aspect-ratio: 4 / 3"></div></div></div>
+    </div>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script>
+    pintarEncabezado('catalogo.html');
+    const NOMBRES = { porcion: 'Porción', calorias: 'Calorías', proteina_g: 'Proteína (g)', carbohidratos_g: 'Carbohidratos (g)', grasa_g: 'Grasa (g)', porciones: 'Porciones por envase', creatina_g: 'Creatina (g)', cafeina_mg: 'Cafeína (mg)', beta_alanina_g: 'Beta-alanina (g)', sodio_mg: 'Sodio (mg)' };
+    const formato = (v) => (typeof v === 'number' ? v.toLocaleString('es-CO') : String(v));
+
+    function filasFicha(p) {
+      const f = p.ficha_tecnica, filas = [['Línea', p.categoria], ['Marca', p.marca]];
+      if (f.talla) filas.push(['Tallas', f.talla]);
+      if (f.peso_kg) filas.push(['Peso', `${formato(f.peso_kg)} kg`]);
+      if (f.onzas) filas.push(['Onzas', `${f.onzas} oz`]);
+      if (f.sabor) filas.push(['Sabor', f.sabor]);
+      return filas;
+    }
+    const dl = (filas) => `<dl class="datos">${filas.map(([k, v]) => `<dt>${k}</dt><dd>${escapar(formato(v))}</dd>`).join('')}</dl>`;
+
+    async function cargar() {
+      const id = new URLSearchParams(location.search).get('id');
+      const contenido = document.getElementById('contenido');
+      try {
+        const { producto: p } = await API.get(`/productos/${encodeURIComponent(id)}`);
+        const datos = { ...p, ...p.ficha_tecnica };
+        document.title = `${p.nombre} · ATHLETIC CORE`;
+        const nutricional = p.ficha_tecnica.tabla_nutricional;
+        contenido.innerHTML = `
+          <div class="ficha">
+            <button type="button" class="foto-producto" id="imagen" aria-label="Ampliar la imagen de ${escapar(p.nombre)}" data-slot="producto-${p.id_producto}">
+              ${imagenProducto(p)}
+              <span class="medida">${escapar(medida(datos))}<small>${escapar(p.categoria)}</small></span>
+            </button>
+            <div>
+              <span class="etiqueta">${escapar(p.marca)}</span>
+              <h1>${escapar(p.nombre)}</h1>
+              <p class="precio-grande">${precio(p.precio)}</p>
+              <p class="${p.stock <= 5 ? 'aviso-stock' : 'etiqueta'}">${p.stock > 0 ? (p.stock <= 5 ? `Quedan ${p.stock} unidades` : `${p.stock} unidades disponibles`) : 'Agotado'}</p>
+              <form class="comprar" id="form-comprar">
+                ${p.ficha_tecnica.talla ? `<div><label for="talla">Talla</label><select id="talla" name="talla">${p.ficha_tecnica.talla.split(', ').map((t) => `<option>${escapar(t)}</option>`).join('')}</select></div>` : ''}
+                <div><label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" inputmode="numeric" min="1" max="${p.stock}" value="1"></div>
+                <button class="btn btn--solido" type="submit" id="agregar" ${p.stock === 0 ? 'disabled' : ''}>Agregar al carrito</button>
+              </form>
+              <div id="mensaje" role="status"></div>
+              <h2>Ficha técnica</h2>
+              ${dl(filasFicha(p))}
+              ${nutricional ? `<h2>Información nutricional</h2>${dl(Object.entries(nutricional).map(([k, v]) => [NOMBRES[k] || k, v]))}` : ''}
+            </div>
+          </div>`;
+
+        // RF-06: la imagen se amplía con la descripción del artículo.
+        document.getElementById('imagen').addEventListener('click', () => {
+          const visor = document.createElement('div');
+          visor.className = 'visor';
+          visor.setAttribute('role', 'dialog');
+          visor.setAttribute('aria-label', p.nombre);
+          visor.innerHTML = `<div class="panel">
+            ${fotoProducto(datos, p.categoria)}
+            <div class="contenido"><h2>${escapar(p.nombre)}</h2>${dl(filasFicha(p))}
+            <button class="btn btn--vidrio" type="button" id="cerrar-visor">Cerrar</button></div></div>`;
+          const cerrar = () => { visor.remove(); document.getElementById('imagen').focus(); };
+          visor.addEventListener('click', (e) => { if (e.target === visor || e.target.id === 'cerrar-visor') cerrar(); });
+          visor.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+          document.body.append(visor);
+          document.getElementById('cerrar-visor').focus();
+        });
+
+        document.getElementById('form-comprar').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const cantidad = Math.max(1, Math.min(Number(document.getElementById('cantidad').value) || 1, p.stock));
+          Carrito.agregar(p, cantidad);
+          document.getElementById('mensaje').innerHTML =
+            `<p class="mensaje mensaje--ok">Agregaste ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'} al carrito. <a class="enlace" href="carrito.html">Ver carrito</a></p>`;
+        });
+      } catch (error) {
+        contenido.innerHTML = `<div class="estado"><p>${escapar(error.message)}</p><a class="btn btn--vidrio" href="catalogo.html">Ir al catálogo</a></div>`;
+      }
+    }
+    cargar();
+  </script>
+</body>
+</html>

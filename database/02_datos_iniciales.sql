@@ -1,5 +1,5 @@
 -- Datos iniciales: las 4 líneas de producto.
--- Los 20 artículos del catálogo se agregan aquí cuando el equipo los defina.
+-- Los 20 productos están en 03_productos.sql.
 USE athletic_core;
 
 INSERT INTO categorias (nombre, descripcion) VALUES
