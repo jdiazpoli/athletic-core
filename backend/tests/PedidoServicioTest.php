@@ -51,6 +51,21 @@ class PedidoServicioTest extends TestCase
         $this->assertSame(0, (int)$this->db->query('SELECT COUNT(*) FROM pedidos')->fetchColumn());
     }
 
+    public function testNoDejaStockNegativoSiOtraCompraSeLlevaLaUltimaUnidad(): void
+    {
+        // Simula a otro cliente que compra las 3 unidades de los guantes justo después de que se revisó el stock.
+        $this->db->exec("CREATE TRIGGER otra_compra AFTER INSERT ON pedidos BEGIN UPDATE productos SET stock = 0 WHERE id_producto = 17; END");
+        try {
+            (new PedidoServicio($this->db))->crear($this->idUsuario, [['id_producto' => 17, 'cantidad' => 1]]);
+            $this->fail('Debía rechazar la compra');
+        } catch (ErrorHttp $e) {
+            $this->assertSame(409, $e->estado);
+        }
+        $this->db->exec('DROP TRIGGER otra_compra');
+        $this->assertSame(3, (int)$this->db->query('SELECT stock FROM productos WHERE id_producto = 17')->fetchColumn());
+        $this->assertSame(0, (int)$this->db->query('SELECT COUNT(*) FROM pedidos')->fetchColumn());
+    }
+
     public function testCarritoVacioNoSePuedeComprar(): void
     {
         $this->expectException(ErrorHttp::class);

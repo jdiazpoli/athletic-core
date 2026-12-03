@@ -71,7 +71,8 @@ class PedidoServicio
             $insertarDetalle = $this->db->prepare(
                 'INSERT INTO detalle_pedido (id_pedido, id_producto, cantidad, precio_unitario) VALUES (:pedido, :producto, :cantidad, :precio)'
             );
-            $descontarStock = $this->db->prepare('UPDATE productos SET stock = stock - :cantidad WHERE id_producto = :producto');
+            // Solo descuenta si todavía alcanza: si otra compra se llevó las unidades entre la consulta y este paso, no actualiza nada.
+            $descontarStock = $this->db->prepare('UPDATE productos SET stock = stock - :cantidad WHERE id_producto = :producto AND stock >= :minimo');
             foreach ($lineas as $linea) {
                 $insertarDetalle->execute([
                     'pedido'   => $idPedido,
@@ -79,7 +80,10 @@ class PedidoServicio
                     'cantidad' => $linea['cantidad'],
                     'precio'   => $linea['producto']['precio'],
                 ]);
-                $descontarStock->execute(['cantidad' => $linea['cantidad'], 'producto' => $linea['producto']['id_producto']]);
+                $descontarStock->execute(['cantidad' => $linea['cantidad'], 'producto' => $linea['producto']['id_producto'], 'minimo' => $linea['cantidad']]);
+                if ($descontarStock->rowCount() !== 1) {
+                    throw new ErrorHttp(409, sprintf('Otra compra se llevó las últimas unidades de %s. Revisa tu carrito.', $linea['producto']['nombre']));
+                }
             }
 
             $this->db->commit();
