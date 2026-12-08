@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8961a"/><stop offset="0.4" stop-color="#f2d13d"/><stop offset="0.7" stop-color="#f2d13d"/><stop offset="1" stop-color="#b8961a"/></linearGradient></defs><ellipse cx="300" cy="545" rx="190" ry="22" fill="#000" opacity=".45"/><path d="M190 120 L410 120 Q420 120 420 132 L440 500 Q442 530 410 530 L190 530 Q158 530 160 500 L180 132 Q180 120 190 120Z" fill="url(#p)"/>
+<rect x="190" y="120" width="220" height="40" rx="6" fill="#b8961a"/><line x1="200" y1="140" x2="400" y2="140" stroke="#000" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 6"/>
+<text x="300" y="290" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" fill="#fff" text-anchor="middle">HYDRA</text>
+<text x="300" y="340" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="26" fill="#fff" text-anchor="middle" opacity=".9">VOLT LABS</text>
+<text x="300" y="380" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24" fill="#111" text-anchor="middle">LIMÓN 1 KG</text>
+<path d="M215 170 Q205 330 222 500" stroke="#fff" stroke-opacity=".18" stroke-width="16" fill="none" stroke-linecap="round"/></svg>

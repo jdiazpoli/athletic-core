@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#000">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito · ATHLETIC CORE</title>
+  <meta name="description" content="Revisa los productos de tu carrito y finaliza la compra.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body style="background:#000;color:#fff">
+  <main class="pantalla">
+    <div class="container">
+      <div class="pantalla-cabeza"><h2 class="titulo-pantalla">Tu carrito</h2></div>
+      <div id="confirmacion"></div>
+      <div class="carrito" id="vista-carrito">
+        <section id="lineas" aria-label="Productos del carrito"></section>
+        <aside class="resumen" aria-label="Resumen de la compra">
+          <div class="renglon"><span>Subtotal</span><span id="subtotal">$ 0</span></div>
+          <div class="renglon etiqueta"><span>IVA incluido (19 %)</span><span id="iva">$ 0</span></div>
+          <div class="renglon"><span>Envío</span><span id="envio">$ 0</span></div>
+          <p class="etiqueta">Envío gratis en compras desde $ 200.000.</p>
+          <div class="renglon total"><span>Total</span><span id="total">$ 0</span></div>
+          <button class="btn btn--solido" type="button" id="pagar">Finalizar compra</button>
+          <p class="etiqueta">Pago en modo de prueba: no se hace ningún cobro.</p>
+          <div id="mensaje" role="status"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script>
+    let usuario = null;
+    pintarEncabezado('carrito.html').then((u) => { usuario = u; });
+
+    // Mismas reglas que PedidoServicio::totales en el backend.
+    function totales(subtotal) {
+      const envio = subtotal >= 200000 || subtotal === 0 ? 0 : 12000;
+      return { subtotal, iva: subtotal - subtotal / 1.19, envio, total: subtotal + envio };
+    }
+
+    function pintar() {
+      const items = Carrito.leer();
+      const lineas = document.getElementById('lineas');
+      lineas.innerHTML = !items.length
+        ? '<div class="estado"><p>Tu carrito está vacío.</p><a class="btn btn--vidrio" href="catalogo.html">Ir al catálogo</a></div>'
+        : `<table class="tabla">
+            <thead><tr><th>Producto</th><th class="num">Precio</th><th>Cantidad</th><th class="num">Total</th><th><span class="visually-hidden">Quitar</span></th></tr></thead>
+            <tbody>${items.map((i) => `
+              <tr>
+                <td class="producto-celda"><a class="enlace" href="producto.html?id=${i.id_producto}">${escapar(i.nombre)}</a></td>
+                <td class="num">${precio(i.precio)}</td>
+                <td><input type="number" inputmode="numeric" min="1" max="${i.stock}" value="${i.cantidad}" data-id="${i.id_producto}" aria-label="Cantidad de ${escapar(i.nombre)}"></td>
+                <td class="num">${precio(i.precio * i.cantidad)}</td>
+                <td><button class="enlace" type="button" data-quitar="${i.id_producto}">Quitar</button></td>
+              </tr>`).join('')}</tbody>
+          </table>`;
+      const t = totales(items.reduce((s, i) => s + i.precio * i.cantidad, 0));
+      document.getElementById('subtotal').textContent = precio(t.subtotal);
+      document.getElementById('iva').textContent = precio(t.iva);
+      document.getElementById('envio').textContent = t.envio ? precio(t.envio) : 'Gratis';
+      document.getElementById('total').textContent = precio(t.total);
+      document.getElementById('pagar').disabled = !items.length;
+    }
+
+    document.getElementById('lineas').addEventListener('change', (e) => {
+      if (e.target.dataset.id) {
+        const max = Number(e.target.max);
+        Carrito.cambiar(Number(e.target.dataset.id), Math.max(1, Math.min(Number(e.target.value) || 1, max)));
+        pintar();
+      }
+    });
+    document.getElementById('lineas').addEventListener('click', (e) => {
+      if (e.target.dataset.quitar) { Carrito.cambiar(Number(e.target.dataset.quitar), 0); pintar(); }
+    });
+
+    document.getElementById('pagar').addEventListener('click', async (e) => {
+      const boton = e.currentTarget;
+      const mensaje = document.getElementById('mensaje');
+      if (!usuario) { location.href = 'ingresar.html?volver=carrito.html'; return; }
+      boton.setAttribute('aria-busy', 'true');
+      try {
+        const items = Carrito.leer().map(({ id_producto, cantidad }) => ({ id_producto, cantidad }));
+        const { pedido } = await API.post('/pedidos', { items });
+        Carrito.vaciar();
+        document.getElementById('vista-carrito').hidden = true;
+        document.querySelector('main h2').textContent = 'Pedido confirmado';
+        document.getElementById('confirmacion').innerHTML = `
+          <div class="confirmacion">
+            <p>Recibimos tu pedido.</p>
+            <p class="figura">Pedido ${pedido.id_pedido} por ${precio(pedido.total)}</p>
+            <dl class="datos"><dt>Referencia de pago (prueba)</dt><dd>${escapar(pedido.referencia_pago)}</dd><dt>Estado</dt><dd>${escapar(pedido.estado_pedido)}</dd></dl>
+            <a class="btn btn--vidrio" href="catalogo.html">Seguir comprando</a>
+          </div>`;
+      } catch (error) {
+        mensaje.innerHTML = `<p class="mensaje mensaje--error">${escapar(error.message)}</p>`;
+      } finally {
+        boton.removeAttribute('aria-busy');
+      }
+    });
+    pintar();
+  </script>
+</body>
+</html>

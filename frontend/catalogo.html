@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" style="background:#000">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo · ATHLETIC CORE</title>
+  <meta name="description" content="Busca y filtra los 20 productos de ATHLETIC CORE por línea, marca, precio, talla y sabor.">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body style="background:#000;color:#fff">
+  <main class="pantalla">
+    <div class="container">
+      <div class="pantalla-cabeza">
+        <h1>Catálogo</h1>
+        <p class="etiqueta" id="total" role="status">Cargando productos</p>
+      </div>
+
+      <form class="filtros" id="filtros">
+        <div class="campo-buscar">
+          <label for="q">Buscar</label>
+          <input id="q" name="q" type="search" placeholder="Nombre o marca" autocomplete="off">
+        </div>
+        <div>
+          <label for="categoria">Línea</label>
+          <select id="categoria" name="categoria"><option value="">Todas</option></select>
+        </div>
+        <div>
+          <label for="marca">Marca</label>
+          <select id="marca" name="marca"><option value="">Todas</option></select>
+        </div>
+        <div>
+          <label for="orden">Ordenar</label>
+          <select id="orden" name="orden">
+            <option value="">Recomendados</option>
+            <option value="precio_asc">Precio, menor a mayor</option>
+            <option value="precio_desc">Precio, mayor a menor</option>
+            <option value="nombre">Nombre, de la A a la Z</option>
+          </select>
+        </div>
+        <div><label for="precio_min">Desde ($)</label><input id="precio_min" name="precio_min" type="number" inputmode="numeric" min="0" step="10000"></div>
+        <div><label for="precio_max">Hasta ($)</label><input id="precio_max" name="precio_max" type="number" inputmode="numeric" min="0" step="10000"></div>
+        <div>
+          <label for="talla">Talla</label>
+          <select id="talla" name="talla"><option value="">Todas</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>40</option><option>42</option></select>
+        </div>
+        <div>
+          <label for="sabor">Sabor</label>
+          <select id="sabor" name="sabor"><option value="">Todos</option><option>Chocolate</option><option>Vainilla</option><option>Frutos rojos</option><option>Limón</option></select>
+        </div>
+        <button class="enlace limpiar" type="reset">Limpiar</button>
+      </form>
+
+      <div class="grilla" id="resultados" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="js/comun.js"></script>
+  <script>
+    pintarEncabezado('catalogo.html');
+    const formulario = document.getElementById('filtros');
+    const resultados = document.getElementById('resultados');
+    const parametros = new URLSearchParams(location.search);
+
+    async function cargarOpciones() {
+      const [{ categorias }, { productos }] = await Promise.all([API.get('/categorias'), API.get('/productos')]);
+      document.getElementById('categoria').insertAdjacentHTML('beforeend',
+        categorias.map((c) => `<option value="${c.id_categoria}">${escapar(c.nombre)}</option>`).join(''));
+      const marcas = [...new Set(productos.map((p) => p.marca))].sort();
+      document.getElementById('marca').insertAdjacentHTML('beforeend', marcas.map((m) => `<option>${escapar(m)}</option>`).join(''));
+      for (const [clave, valor] of parametros) if (formulario.elements[clave]) formulario.elements[clave].value = valor;
+    }
+
+    async function buscar() {
+      const filtros = new URLSearchParams();
+      for (const [clave, valor] of new FormData(formulario)) if (valor) filtros.set(clave, valor);
+      history.replaceState(null, '', filtros.toString() ? `?${filtros}` : location.pathname);
+      resultados.innerHTML = esqueletos(8);
+      try {
+        const { total, productos } = await API.get(`/productos?${filtros}`);
+        document.getElementById('total').textContent = `${total} producto${total === 1 ? '' : 's'}`;
+        resultados.innerHTML = productos.length ? productos.map(tarjetaProducto).join('') : `
+          <div class="estado" style="grid-column: 1 / -1">
+            <p>No hay productos con esos filtros.</p>
+            <button class="btn btn--vidrio" type="button" id="vaciar-filtros">Quitar los filtros</button>
+          </div>`;
+        document.getElementById('vaciar-filtros')?.addEventListener('click', () => formulario.reset());
+      } catch (error) {
+        document.getElementById('total').textContent = 'Sin conexión';
+        resultados.innerHTML = `<div class="estado" style="grid-column: 1 / -1"><p>${escapar(error.message)}</p>
+          <button class="btn btn--vidrio" type="button" id="reintentar">Intentar de nuevo</button></div>`;
+        document.getElementById('reintentar').addEventListener('click', buscar);
+      }
+    }
+
+    let espera;
+    formulario.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 250); });
+    formulario.addEventListener('change', buscar);
+    formulario.addEventListener('reset', () => setTimeout(buscar));
+    formulario.addEventListener('submit', (e) => { e.preventDefault(); buscar(); });
+    cargarOpciones().catch(() => {}).then(buscar);
+  </script>
+</body>
+</html>
